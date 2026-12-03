@@ -8,6 +8,11 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ## [Unreleased]
 
+## [0.34.2] - 2026-12-03
+
+### Corregido
+- En modo administrado, `serverVersion: latest` busca la primera versión estable compatible que publique el binario de la plataforma y su archivo de sumas de verificación. Si la más reciente no los incluye, el registro indica qué versión se usará en su lugar. Las versiones fijadas explícitamente no cambian.
+
 ## [0.34.1] - 2026-10-19
 
 ### Corregido
