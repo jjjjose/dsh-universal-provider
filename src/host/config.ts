@@ -7,7 +7,7 @@ export const Config = z.object({
   externalUrl: z.string().default('http://127.0.0.1:8317').description('URL base del servidor CLIProxyAPI en modo external.'),
   apiKeyEnv: z.string().role('credential-ref').default('UNIVERSAL_PROVIDER_API_KEY').description('Referencia a la clave de inferencia en ctx.credentials.'),
   managementKeyEnv: z.string().role('credential-ref').default('UNIVERSAL_PROVIDER_MANAGEMENT_KEY').description('Referencia a la clave de gestión en ctx.credentials.'),
-  serverVersion: z.string().default('latest').description('Versión de CLIProxyAPI solicitada para el modo managed.'),
+  serverVersion: z.string().default('latest').description('En modo managed, "latest" selecciona la versión estable más reciente con un binario para este sistema y arquitectura. También se puede indicar una versión exacta.'),
   requestLogging: z.boolean().default(false).description('Habilitar registro de peticiones en el servidor CLIProxyAPI.'),
   port: z.number().default(8317).description('Puerto local preferido para el servidor managed.'),
 })

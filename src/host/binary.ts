@@ -53,15 +53,38 @@ const fetcher = kyFetch.extend({
   timeout: false,
 })
 
-export async function resolveVersion(requested: string, signal?: AbortSignal): Promise<string> {
+interface Release {
+  tag_name: string
+  draft: boolean
+  prerelease: boolean
+  assets: { name: string }[]
+}
+
+export async function resolveVersion(requested: string, signal?: AbortSignal, platform = osPlatform(), arch = osArch(), log?: (message: string) => void): Promise<string> {
   if (requested.toLowerCase() !== 'latest')
     return normalizeVersion(requested)
-  const payload = await fetcher
-    .get(`https://api.github.com/repos/${REPO}/releases/latest`, { signal: signal ?? null })
-    .json<{ tag_name?: string }>()
-  if (typeof payload.tag_name !== 'string' || payload.tag_name.length === 0)
-    throw new Error('Could not determine the latest CLIProxyAPI release.')
-  return normalizeVersion(payload.tag_name)
+  let firstMissing: string | undefined
+  for (let page = 1; ; page++) {
+    const releases = await fetcher
+      .get(`https://api.github.com/repos/${REPO}/releases`, {
+        searchParams: { page, per_page: 30 }, signal: signal ?? null,
+      }).json<Release[]>()
+    for (const release of releases) {
+      const version = normalizeVersion(release.tag_name)
+      if (release.draft || release.prerelease || !isSupportedVersion(version))
+        continue
+      const { assetName } = resolveAsset(platform, arch, version)
+      const names = new Set(release.assets.map(asset => asset.name))
+      if (names.has(assetName) && names.has('checksums.txt')) {
+        if (firstMissing)
+          log?.(`CLIProxyAPI ${firstMissing} has no verified download for ${platform}/${arch}. Using ${version} instead.`)
+        return version
+      }
+      firstMissing ??= version
+    }
+    if (releases.length < 30)
+      throw new Error(`No supported CLIProxyAPI release has a verified download for ${platform}/${arch}.`)
+  }
 }
 
 export interface AcquireOptions {
@@ -79,7 +102,7 @@ export interface AcquireResult {
 export async function acquireBinary(options: AcquireOptions): Promise<AcquireResult> {
   let version: string
   try {
-    version = await resolveVersion(options.requestedVersion, options.signal)
+    version = await resolveVersion(options.requestedVersion, options.signal, osPlatform(), osArch(), options.log)
   }
   catch (error) {
     const cachedVersion = await readInstalledVersion(options.binDir)
