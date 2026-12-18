@@ -176,6 +176,8 @@ describe('DSH client configuration entry', () => {
   it.each([
     ['antigravity', 'popup'],
     ['codex', 'popup'],
+    ['claude', 'popup'],
+    ['claude', 'external'],
     ['antigravity', 'external'],
     ['antigravity', 'closed'],
     ['antigravity', 'reject-blank'],
@@ -201,7 +203,12 @@ describe('DSH client configuration entry', () => {
         if (found) return found
       }
     }
-    const connecting = findButton(tree).props.onClick()
+    const button = findButton(tree)
+    if (provider === 'claude') {
+      expect(button.props['aria-label']).toBe('Conectar Claude (Anthropic)')
+      expect(JSON.stringify(tree)).not.toContain('"value":"claude"')
+    }
+    const connecting = button.props.onClick()
     expect(open).toHaveBeenCalledWith('', '_blank')
     expect(api.startOAuth).toHaveBeenCalledWith(provider, expect.any(AbortSignal))
     await connecting

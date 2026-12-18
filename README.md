@@ -13,7 +13,7 @@ El resultado es un paquete distribuible precompilado (`.tgz`) que se integra de 
 | **Ruta del Adaptador LLM** | ✅ Nativo | Registrado bajo `universal-chat-provider` en `ctx.llm`. |
 | **Streaming y Respuestas** | ✅ Completo | Traducción hacia `/v1/responses` SSE con deltas de texto, pensamiento (`thinking`), uso de tokens y finalización balanceada. |
 | **Llamadas a Herramientas** | ✅ Nativo | Las herramientas se definen, validan y ejecutan bajo las políticas y sandboxing de DSH. |
-| **Cuentas OAuth** | ✅ 7 Proveedores | Botones directos para ChatGPT/Codex y Google Antigravity; los demás proveedores siguen disponibles en «Otros proveedores». Admite varias cuentas por proveedor. |
+| **Cuentas OAuth** | ✅ 7 Proveedores | Botones directos para Google Antigravity, ChatGPT/Codex y Claude (Anthropic). Admite varias cuentas por proveedor. |
 | **Endpoints OpenAI Compatibles** | ✅ Soportado | Soporte para Ollama, vLLM, LMStudio, OpenRouter o endpoints corporativos con clave write-only. |
 | **Cuotas de Proveedores** | ✅ 5 Proveedores | Monitoreo de ventanas de uso y cálculo de resets para Codex (5h/7d), Claude, Antigravity (por modelo), Grok y Kimi. |
 | **Panel de Gestión** | ✅ Nativo | Panel propio dentro de **Plugins → Universal Provider** (`plugins.bundle.config`), con slots del cliente web y tokens de tema. |
@@ -127,7 +127,7 @@ En **Plugins**, abre los detalles de **Universal Provider**. El panel de gestió
 
 1. **Estado:** Muestra si el servidor está listo (`ready`), el modo activo, el puerto y el conteo de peticiones activas.
 2. **Cuentas OAuth:**
-   - Haz clic en *Conectar Google Antigravity* o *Conectar ChatGPT / OpenAI Codex*; los demás proveedores OAuth compatibles están en *Otros proveedores*.
+   - En *Vincula tus cuentas*, selecciona *Antigravity*, *ChatGPT* o *Claude*. Para Kimi, Grok, Devin o Meta Muse, abre *Otros proveedores OAuth*.
    - Se abre el flujo oficial en el navegador. Si el navegador bloquea la ventana, usa el enlace manual mostrado en el panel.
    - La sección espera la confirmación, permite cancelar el flujo y muestra la cuenta enlazada. Puedes repetirlo para registrar varias cuentas del mismo proveedor.
    - Al completarse el inicio de sesión, Universal Provider actualiza la lista de cuentas y consulta los modelos mediante el registro LLM nativo de DSH; selecciónalos desde el selector de modelos.

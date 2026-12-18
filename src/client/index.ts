@@ -7,6 +7,19 @@ import type { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 
 export const inject = ['slots', 'remote']
 
+const directProviders = [
+  { provider: 'antigravity', label: 'Antigravity', detail: 'Google', accent: '#60a5fa', tint: 'rgba(66, 133, 244, .12)', background: '#fff' },
+  { provider: 'codex', label: 'ChatGPT', detail: 'OpenAI Codex', accent: '#34d399', tint: 'rgba(16, 185, 129, .12)', background: '#10a37f' },
+  { provider: 'claude', label: 'Claude', detail: 'Anthropic', accent: '#e58760', tint: 'rgba(217, 119, 87, .12)', background: '#c96442' },
+] as const
+
+const otherProviders = [
+  ['kimi', 'Moonshot Kimi'],
+  ['xai', 'xAI Grok'],
+  ['devin', 'Devin'],
+  ['meta', 'Meta Muse'],
+] as const
+
 interface ClientContext {
   slots: Pick<SlotRegistry, 'inject' | 'register'>
   remote: any
@@ -45,7 +58,7 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
         const [error, setError] = useState<string | null>(null)
 
         // OAuth flow state. The stable holder lets unmount cleanup cancel the active attempt.
-        const [otherOAuthProvider, setOtherOAuthProvider] = useState('claude')
+        const [otherOAuthProvider, setOtherOAuthProvider] = useState<string>(otherProviders[0][0])
         const [oauthSession, setOauthSession] = useState<any>(null)
         const [oauthProvider, setOauthProvider] = useState<string | null>(null)
         const [oauthStatus, setOauthStatus] = useState<string>('')
@@ -290,8 +303,9 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
         }, [
           h('style', { key: 'oauth-button-styles' }, `
             .up-oauth-button {
-              position: relative; display: flex; align-items: center; gap: 12px;
-              min-height: 98px; padding: 18px; border-radius: 14px;
+              position: relative; display: flex; align-items: center; gap: 8px;
+              min-height: 64px; padding: 10px 12px; border-radius: 10px;
+              min-width: 0; overflow-wrap: anywhere;
               border: 1px solid var(--dsw-alias-border, #334155);
               background: var(--dsw-alias-bg-surface, #172033);
               background-image: linear-gradient(125deg, var(--up-tint), transparent 75%);
@@ -424,23 +438,25 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
             h('div', { style: { marginBottom: '20px', padding: '16px', background: 'var(--dsw-alias-bg-surface-secondary)', border: '1px solid var(--dsw-alias-border)', borderRadius: '8px' } }, [
               h('h3', { style: { margin: '0 0 6px', fontSize: '15px' } }, 'Vincula tus cuentas'),
               h('p', { style: { margin: '0 0 14px', fontSize: '13px', color: 'var(--dsw-alias-text-secondary)' } }, 'Autoriza en el navegador. Puedes agregar varias cuentas del mismo proveedor; sus modelos aparecerán en el selector de DSH.'),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '12px' } }, [
-                ['antigravity', 'Google Antigravity', 'Tu cuenta de Google, conectada a DSH'],
-                ['codex', 'ChatGPT', 'Accede a tus modelos de OpenAI Codex'],
-              ].map(([provider, label, detail]: any) => h('button', {
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 196px), 1fr))', gap: '8px' } },
+              directProviders.map(({ provider, label, detail, accent, tint, background }) => h('button', {
                 key: provider,
                 type: 'button',
                 className: 'up-oauth-button',
+                'aria-label': `Conectar ${label} (${detail})`,
                 'aria-busy': oauthProvider === provider && oauthStatus === 'starting',
                 disabled: !!oauthFlow.controller,
                 onClick: () => handleStartOAuth(provider),
                 style: {
-                  '--up-accent': provider === 'antigravity' ? '#60a5fa' : '#34d399',
-                  '--up-tint': provider === 'antigravity' ? 'rgba(66, 133, 244, .12)' : 'rgba(16, 185, 129, .12)',
+                  '--up-accent': accent,
+                  '--up-tint': tint,
                 },
               }, [
-                h('span', { 'aria-hidden': true, style: { display: 'grid', placeItems: 'center', width: '42px', height: '42px', flexShrink: 0, borderRadius: '12px', background: provider === 'antigravity' ? '#fff' : '#10a37f', boxShadow: '0 2px 6px rgba(0, 0, 0, .1)' } },
-                  provider === 'antigravity'
+                h('span', { 'aria-hidden': true, style: { display: 'grid', placeItems: 'center', width: '32px', height: '32px', flexShrink: 0, borderRadius: '8px', background, boxShadow: '0 2px 6px rgba(0, 0, 0, .1)' } },
+                  provider === 'claude'
+                    ? h('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 1.8, strokeLinecap: 'round' },
+                      h('path', { d: 'M12 2v20M2 12h20M5 5l14 14M5 19L19 5M8 3l8 18M3 8l18 8M3 16l18-8M8 21l8-18' }))
+                    : provider === 'antigravity'
                     ? h('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none' }, [
                       h('path', { fill: '#4285F4', d: 'M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.33 2.98-7.36Z' }),
                       h('path', { fill: '#34A853', d: 'M12 22c2.7 0 4.96-.9 6.62-2.41l-3.24-2.51c-.9.6-2.05.97-3.38.97-2.6 0-4.8-1.76-5.59-4.12H3.07v2.59A10 10 0 0 0 12 22Z' }),
@@ -451,9 +467,9 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
                       h('path', { d: 'M20 11.5a8 8 0 0 1-8 8H8l-4 2v-6a8 8 0 1 1 16-4Z' }),
                       h('path', { d: 'm9 11 2 2 4-4' }),
                     ])),
-                h('span', { style: { display: 'flex', flexDirection: 'column', gap: '5px', minWidth: 0 } }, [
-                  h('strong', { style: { fontSize: '14px', fontWeight: 650, lineHeight: 1.4 } }, oauthProvider === provider && oauthStatus === 'starting' ? 'Conectando…' : `Conectar ${label}`),
-                  h('span', { style: { fontSize: '12px', lineHeight: 1.5, color: 'var(--dsw-alias-text-secondary, #94a3b8)' } }, detail),
+                h('span', { style: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 } }, [
+                  h('strong', { style: { fontSize: '15px', fontWeight: 650, lineHeight: 1.3 } }, oauthProvider === provider && oauthStatus === 'starting' ? 'Conectando…' : label),
+                  h('span', { style: { fontSize: '13px', lineHeight: 1.35, color: 'var(--dsw-alias-text-secondary, inherit)' } }, detail),
                 ]),
                 h('svg', { className: 'up-oauth-arrow', 'aria-hidden': true, width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }, [
                   h('path', { d: 'M5 12h14m-5-5 5 5-5 5' }),
@@ -467,13 +483,8 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
                     disabled: !!oauthFlow.controller,
                     onChange: (e: any) => setOtherOAuthProvider(e.target.value),
                     style: { padding: '8px 12px', borderRadius: '6px', background: 'var(--dsw-alias-bg-surface)', color: 'var(--dsw-alias-text-primary)', border: '1px solid var(--dsw-alias-border)' },
-                  }, [
-                    h('option', { value: 'claude' }, 'Anthropic Claude'),
-                    h('option', { value: 'kimi' }, 'Moonshot Kimi'),
-                    h('option', { value: 'xai' }, 'xAI Grok'),
-                    h('option', { value: 'devin' }, 'Devin'),
-                    h('option', { value: 'meta' }, 'Meta Muse'),
-                  ]),
+                    'aria-label': 'Proveedor OAuth',
+                  }, otherProviders.map(([value, label]) => h('option', { key: value, value }, label))),
                   h('button', {
                     type: 'button',
                     disabled: !!oauthFlow.controller,
@@ -503,14 +514,16 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                padding: '12px 16px',
+                padding: '8px 12px',
+                gap: '8px',
+                flexWrap: 'wrap',
                 background: 'var(--dsw-alias-bg-surface-secondary, #1e293b)',
                 borderRadius: '6px',
               },
             }, [
-              h('div', null, [
+              h('div', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, [
                 h('div', { style: { fontWeight: 600, fontSize: '14px' } }, acc.label || acc.email || acc.name),
-                h('div', { style: { fontSize: '12px', color: 'var(--dsw-alias-text-secondary, #94a3b8)' } }, `Proveedor: ${acc.provider || acc.type || 'desconocido'}`),
+                h('div', { style: { fontSize: '13px', color: 'var(--dsw-alias-text-secondary, inherit)' } }, `Proveedor: ${acc.provider || acc.type || 'desconocido'}`),
               ]),
               h('button', {
                 onClick: () => handleDeleteAccount(acc.name),
@@ -521,7 +534,7 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
                   border: '1px solid #ef4444',
                   color: '#f87171',
                   cursor: 'pointer',
-                  fontSize: '12px',
+                  fontSize: '13px',
                 },
               }, 'Eliminar'),
             ]))),
@@ -603,16 +616,17 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, quotas.map((q, idx) => h('div', {
               key: `${q.provider}-${idx}`,
               style: {
-                padding: '14px 16px',
+                padding: '10px 12px',
+                overflowWrap: 'anywhere',
                 background: 'var(--dsw-alias-bg-surface-secondary, #1e293b)',
                 borderRadius: '6px',
               },
             }, [
               h('div', { style: { fontWeight: 600, fontSize: '14px', marginBottom: '8px' } },
                 `${q.provider.toUpperCase()} ${q.account?.label ? `(${q.account.label})` : ''}`),
-              q.error ? h('div', { style: { color: '#f87171', fontSize: '12px' } }, q.error) : null,
+              q.error ? h('div', { style: { color: 'var(--dsw-alias-text-primary, inherit)', fontSize: '13px' } }, q.error) : null,
               !q.error && quotaEntries(q).length === 0 ? h('div', null, 'Sin datos de cuotas disponibles.') : null,
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '16px' } }, quotaEntries(q).map(w => {
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '8px' } }, quotaEntries(q).map(w => {
                 const percent = w.remainingPercent !== undefined && Number.isFinite(w.remainingPercent)
                   ? Math.max(0, Math.min(100, w.remainingPercent)) : undefined
                 const color = percent === undefined ? '#94a3b8'
@@ -620,10 +634,10 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
                 return h('div', {
                 key: w.label,
                 style: {
-                  padding: '8px 12px',
-                  background: 'var(--dsw-alias-bg-surface-primary, #0f172a)',
+                  padding: '6px 10px',
+                  background: 'var(--dsw-alias-bg-surface-primary, var(--dsw-alias-bg-surface, #0f172a))',
                   borderRadius: '6px',
-                  fontSize: '12px',
+                  fontSize: '13px',
                 },
               }, [
                 h('div', { style: { color: 'var(--dsw-alias-text-secondary, #94a3b8)', marginBottom: '6px', overflowWrap: 'anywhere' } }, w.label),
@@ -635,10 +649,10 @@ function registerSettings(ctx: ClientContext, mountError: string | null = null) 
                     }),
                     style: { flex: 1, height: '4px', borderRadius: '999px', overflow: 'hidden', background: 'var(--dsw-alias-border, #334155)' },
                   }, h('div', { style: { width: `${percent ?? 0}%`, height: '100%', borderRadius: 'inherit', background: color } })),
-                  h('span', { style: { color, fontWeight: 600, minWidth: '4ch', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } },
+                  h('span', { style: { color: 'var(--dsw-alias-text-primary, inherit)', fontWeight: 600, minWidth: '4ch', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } },
                     percent === undefined ? 'Sin datos' : `${Math.round(percent)}%`),
                 ]),
-                w.resetsAt !== undefined ? h('div', { style: { marginTop: '5px', fontSize: '11px', color: 'var(--dsw-alias-text-secondary, #94a3b8)' } }, `Reinicio: ${new Date(w.resetsAt).toLocaleString()}`) : null,
+                w.resetsAt !== undefined ? h('div', { style: { marginTop: '3px', fontSize: '13px', color: 'var(--dsw-alias-text-secondary, inherit)' } }, `Reinicio: ${new Date(w.resetsAt).toLocaleString()}`) : null,
               ])
               })),
             ]))),

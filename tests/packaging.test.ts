@@ -74,7 +74,9 @@ describe('Git installation package', () => {
     expect(pkg.files).toContain('lib/')
     const clientArtifact = readFileSync(new URL('lib/client.js', root), 'utf8')
     expect(clientArtifact).toContain('Otros proveedores OAuth')
-    expect(clientArtifact).toContain('Google Antigravity')
+    for (const label of ['Google', 'Antigravity', 'ChatGPT', 'Claude', 'Anthropic']) {
+      expect(clientArtifact).toContain(label)
+    }
     expect(clientArtifact).toContain('plugins.bundle.config')
   })
 
