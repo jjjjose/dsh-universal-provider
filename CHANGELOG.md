@@ -8,6 +8,14 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-18
+
+### Añadido
+- Botón directo para vincular cuentas de Claude (Anthropic) junto a Antigravity y ChatGPT.
+
+### Cambiado
+- Paneles de cuentas y cuotas más compactos, con textos secundarios más grandes y porcentajes que usan el color del tema.
+
 ## [0.34.2] - 2026-12-03
 
 ### Corregido
